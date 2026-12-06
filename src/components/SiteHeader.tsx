@@ -25,7 +25,7 @@ const worldwideLinks = [
   { href: "#country-ind", label: "India cases" },
   { href: "/heritage", label: "Heritage" },
   { href: "/submit", label: "Report" },
-  { href: "#raise-your-voice", label: "Raise your voice" },
+  { href: "/voice", label: "Raise your voice" },
   { href: "/about", label: "About" },
 ];
 

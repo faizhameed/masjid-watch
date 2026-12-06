@@ -278,7 +278,7 @@ export default function WorldwidePage() {
               </p>
               <nav aria-label="Masjid Watch actions" className="mt-6 flex flex-wrap gap-3">
                 <a href="#world-heatmap" className="rounded-sm bg-gold px-5 py-3 text-center font-semibold text-ink hover:bg-gold-soft" data-watch-copy>Explore the world map</a>
-                <a href="#raise-your-voice" className="rounded-sm border border-rule-on-ink px-5 py-3 text-center font-semibold text-paper hover:underline" data-watch-copy>Raise your voice</a>
+                <a href="/voice" className="rounded-sm border border-rule-on-ink px-5 py-3 text-center font-semibold text-paper hover:underline" data-watch-copy>Raise your voice</a>
                 <a href="/submit" className="rounded-sm border border-rule-on-ink px-5 py-3 text-center font-semibold text-paper hover:underline" data-watch-copy>Report a mosque case</a>
               </nav>
             </div>
