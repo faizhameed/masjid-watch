@@ -417,13 +417,23 @@ export async function createVoice(input: {
     return { error: "A field is too long", status: 400 as const };
   }
 
+  const insertVoice = () => query<{ id: string; created_at: string }>(
+    `INSERT INTO voices (name, email, phone, note, country)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING id, created_at`,
+    [name, email, phone || null, note || null, country]
+  );
+
   try {
-    const { rows } = await query<{ id: string; created_at: string }>(
-      `INSERT INTO voices (name, email, phone, note, country)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, created_at`,
-      [name, email, phone || null, note || null, country]
-    );
+    const { rows } = await insertVoice().catch(async (error: unknown) => {
+      // An older deployment may still be connected to the schema before country was added.
+      if (!(error instanceof Error) || !("code" in error) ||
+          error.code !== "42703" || !error.message.includes('column "country"')) {
+        throw error;
+      }
+      await query("ALTER TABLE voices ADD COLUMN IF NOT EXISTS country TEXT");
+      return insertVoice();
+    });
     const count = await query<{ n: number }>("SELECT COUNT(*)::int AS n FROM voices");
     return {
       data: {
