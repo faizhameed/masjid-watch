@@ -375,7 +375,7 @@ export async function getHeritageBySlug(slug: string) {
 export async function getVoices(): Promise<VoiceRoll> {
   const count = await query<{ n: number }>("SELECT COUNT(*)::int AS n FROM voices");
   const recent = await query<{ name: string; created_at: string }>(
-    `SELECT name, created_at FROM voices ORDER BY created_at DESC LIMIT 24`
+    `SELECT name, created_at FROM voices ORDER BY created_at DESC LIMIT 5`
   );
   return {
     count: count.rows[0]?.n || 0,

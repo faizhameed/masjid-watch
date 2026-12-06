@@ -4,7 +4,7 @@ import { createVoice, getVoices } from "@/lib/db-queries";
 export async function GET() {
   try {
     const roll = await getVoices();
-    return NextResponse.json(roll);
+    return NextResponse.json(roll, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("GET /api/voices error:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });

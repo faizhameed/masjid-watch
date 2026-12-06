@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { useLang } from "@/context/LanguageContext";
 import { fetchVoices, registerVoice } from "@/lib/api";
 import type { VoiceRoll } from "@/lib/types";
@@ -8,13 +8,42 @@ import { LuCircleCheck } from "react-icons/lu";
 
 export function VoiceForm() {
   const { lang } = useLang();
-  const [roll, setRoll] = useState<VoiceRoll>({ count: 0, recent: [] });
+  const [roll, setRoll] = useState<VoiceRoll | null>(null);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
 
-  useEffect(() => {
-    fetchVoices().then(setRoll).catch(() => undefined);
+  const lastRoll = useRef<VoiceRoll | null>(null);
+  const [newVoices, setNewVoices] = useState<VoiceRoll["recent"]>([]);
+
+  const refreshRoll = useCallback(async () => {
+    const next = await fetchVoices().catch(() => null);
+    const previous = lastRoll.current;
+    if (!next || (previous && next.count < previous.count)) return;
+
+    lastRoll.current = next;
+    setRoll((current) => current && current.count > next.count ? current : next);
+
+    if (previous && next.count > previous.count) {
+      const additions = next.recent.filter((voice) => !previous.recent.some(
+        (entry) => entry.name === voice.name && entry.createdAt === voice.createdAt,
+      ));
+      if (additions.length) setNewVoices(additions);
+    }
   }, []);
+
+  useEffect(() => {
+    void refreshRoll();
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === "visible") void refreshRoll();
+    }, 10_000);
+    return () => window.clearInterval(poll);
+  }, [refreshRoll]);
+
+  useEffect(() => {
+    if (!newVoices.length) return;
+    const dismiss = window.setTimeout(() => setNewVoices([]), 7_000);
+    return () => window.clearTimeout(dismiss);
+  }, [newVoices]);
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -31,8 +60,11 @@ export function VoiceForm() {
     try {
       const result = await registerVoice({ name, email, phone, note });
       setDone(true);
-      const next = await fetchVoices().catch(() => ({ count: result.count, recent: [] }));
-      setRoll(next);
+      setRoll((current) => ({
+        count: Math.max(current?.count ?? 0, result.count),
+        recent: current?.recent ?? [],
+      }));
+      void refreshRoll();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not register");
     }
@@ -42,6 +74,20 @@ export function VoiceForm() {
 
   return (
     <div className="grid gap-10 lg:grid-cols-[1.1fr_0.9fr]">
+      <div role="status" className="pointer-events-none fixed bottom-24 right-4 z-40 w-72 max-w-[calc(100vw-2rem)] sm:bottom-6">
+        {newVoices.length > 0 && (
+          <div className="rounded-sm border border-rule bg-paper p-4 text-ink shadow-lg">
+            <p className="text-sm font-semibold">
+              {lang === "en" ? "New on the voice roll" : "पंजी में नए नाम"}
+            </p>
+            <ul className="mt-1 break-words text-sm">
+              {newVoices.map((voice) => (
+                <li key={`${voice.name}-${voice.createdAt}`}>{voice.name}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
       {done ? (
         <div className="border border-rule bg-paper-soft p-8">
           <LuCircleCheck className="h-10 w-10 text-ok" aria-hidden />
@@ -94,12 +140,12 @@ export function VoiceForm() {
         <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-gold-ink">
           {lang === "en" ? "The roll" : "पंजी"}
         </p>
-        <p className="mt-2 font-display text-5xl text-tile">{roll.count}</p>
+        <p aria-live="polite" className="mt-2 font-display text-5xl text-tile">{roll?.count ?? "—"}</p>
         <p className="mt-1 text-sm text-ink-muted">
           {lang === "en" ? "voices registered" : "आवाज़ें दर्ज"}
         </p>
         <ul className="mt-6 divide-y divide-rule border-t border-rule">
-          {roll.recent.map((item) => (
+          {roll?.recent.map((item) => (
             <li key={`${item.name}-${item.createdAt}`} className="py-3">
               <p className="font-medium">{item.name}</p>
               <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">
