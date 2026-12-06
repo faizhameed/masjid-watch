@@ -1,12 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { disclaimer } from "@/data/copy";
 import { useLang } from "@/context/LanguageContext";
 import { LuArrowUpRight, LuChevronRight } from "react-icons/lu";
 
 export function Disclaimer() {
   const { lang } = useLang();
+  const pathname = usePathname();
+  if (pathname === "/" || pathname === "/worldwide") return null;
+
   const copy = disclaimer[lang];
 
   return (
