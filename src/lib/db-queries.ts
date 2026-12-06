@@ -375,10 +375,10 @@ export async function getHeritageBySlug(slug: string) {
 
 export async function getVoices(): Promise<VoiceRoll> {
   const { rows: countries } = await query<{ country: string | null; count: number }>(
-    "SELECT country, COUNT(*)::int AS count FROM voices GROUP BY country ORDER BY count DESC, country"
+    "SELECT to_jsonb(voices)->>'country' AS country, COUNT(*)::int AS count FROM voices GROUP BY 1 ORDER BY count DESC, country"
   );
   const recent = await query<{ name: string; country: string | null; created_at: string }>(
-    `SELECT name, country, created_at FROM voices ORDER BY created_at DESC, id DESC LIMIT 5`
+    `SELECT name, to_jsonb(voices)->>'country' AS country, created_at FROM voices ORDER BY created_at DESC, id DESC LIMIT 5`
   );
   return {
     count: countries.reduce((total, group) => total + group.count, 0),

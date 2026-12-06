@@ -8,10 +8,10 @@ export const voiceRouter = Router();
 
 voiceRouter.get("/", async (_req, res) => {
   const { rows: countries } = await query(
-    "SELECT country, COUNT(*)::int AS count FROM voices GROUP BY country ORDER BY count DESC, country"
+    "SELECT to_jsonb(voices)->>'country' AS country, COUNT(*)::int AS count FROM voices GROUP BY 1 ORDER BY count DESC, country"
   );
   const recent = await query(
-    `SELECT name, country, created_at FROM voices ORDER BY created_at DESC, id DESC LIMIT 5`
+    `SELECT name, to_jsonb(voices)->>'country' AS country, created_at FROM voices ORDER BY created_at DESC, id DESC LIMIT 5`
   );
   res.set("Cache-Control", "no-store").json({
     count: countries.reduce((total, group) => total + group.count, 0),
