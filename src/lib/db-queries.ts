@@ -1,3 +1,4 @@
+import countryCodes from "@/data/country-codes.json";
 import { query } from "@/lib/db";
 import type {
   HeritageStory,
@@ -373,14 +374,18 @@ export async function getHeritageBySlug(slug: string) {
 }
 
 export async function getVoices(): Promise<VoiceRoll> {
-  const count = await query<{ n: number }>("SELECT COUNT(*)::int AS n FROM voices");
-  const recent = await query<{ name: string; created_at: string }>(
-    `SELECT name, created_at FROM voices ORDER BY created_at DESC LIMIT 5`
+  const { rows: countries } = await query<{ country: string | null; count: number }>(
+    "SELECT country, COUNT(*)::int AS count FROM voices GROUP BY country ORDER BY count DESC, country"
+  );
+  const recent = await query<{ name: string; country: string | null; created_at: string }>(
+    `SELECT name, country, created_at FROM voices ORDER BY created_at DESC, id DESC LIMIT 5`
   );
   return {
-    count: count.rows[0]?.n || 0,
+    count: countries.reduce((total, group) => total + group.count, 0),
+    countries,
     recent: recent.rows.map((row) => ({
       name: row.name,
+      country: row.country,
       createdAt: row.created_at,
     })),
   };
@@ -388,17 +393,22 @@ export async function getVoices(): Promise<VoiceRoll> {
 
 export async function createVoice(input: {
   name?: unknown;
+  country?: unknown;
   email?: unknown;
   phone?: unknown;
   note?: unknown;
 }) {
   const name = String(input.name || "").trim();
   const email = String(input.email || "").trim().toLowerCase();
+  const country = typeof input.country === "string" ? input.country.trim().toUpperCase() : "";
   const phone = String(input.phone || "").trim();
   const note = String(input.note || "").trim();
 
   if (!name || !email) {
     return { error: "Name and email are required", status: 400 as const };
+  }
+  if (!countryCodes.includes(country)) {
+    return { error: "Select a valid country", status: 400 as const };
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return { error: "Enter a valid email", status: 400 as const };
@@ -409,10 +419,10 @@ export async function createVoice(input: {
 
   try {
     const { rows } = await query<{ id: string; created_at: string }>(
-      `INSERT INTO voices (name, email, phone, note)
-       VALUES ($1, $2, $3, $4)
+      `INSERT INTO voices (name, email, phone, note, country)
+       VALUES ($1, $2, $3, $4, $5)
        RETURNING id, created_at`,
-      [name, email, phone || null, note || null]
+      [name, email, phone || null, note || null, country]
     );
     const count = await query<{ n: number }>("SELECT COUNT(*)::int AS n FROM voices");
     return {

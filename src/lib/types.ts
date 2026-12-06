@@ -82,7 +82,8 @@ export type MasjidComment = {
 
 export type VoiceRoll = {
   count: number;
-  recent: { name: string; createdAt: string }[];
+  recent: { name: string; country: string | null; createdAt: string }[];
+  countries: { country: string | null; count: number }[];
 };
 
 export type SubmissionInput = {

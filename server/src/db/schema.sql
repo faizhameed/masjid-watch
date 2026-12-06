@@ -92,6 +92,8 @@ CREATE TABLE IF NOT EXISTS voices (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+ALTER TABLE voices ADD COLUMN IF NOT EXISTS country TEXT;
+
 CREATE INDEX IF NOT EXISTS masjids_status_idx ON masjids(status);
 CREATE INDEX IF NOT EXISTS masjids_state_idx ON masjids(state_code);
 CREATE INDEX IF NOT EXISTS masjids_featured_idx ON masjids(featured);

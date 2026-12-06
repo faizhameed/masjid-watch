@@ -95,6 +95,7 @@ export function fetchVoices() {
 
 export async function registerVoice(input: {
   name: string;
+  country: string;
   email: string;
   phone?: string;
   note?: string;

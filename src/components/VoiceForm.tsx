@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import countryCodes from "@/data/country-codes.json";
 import { useLang } from "@/context/LanguageContext";
 import { fetchVoices, registerVoice } from "@/lib/api";
 import type { VoiceRoll } from "@/lib/types";
@@ -8,6 +9,11 @@ import { LuCircleCheck } from "react-icons/lu";
 
 export function VoiceForm() {
   const { lang } = useLang();
+  const countryNames = new Intl.DisplayNames([lang], { type: "region" });
+  const countryLabel = (code: string | null) =>
+    code ? countryNames.of(code) : lang === "en" ? "Country not recorded" : "देश दर्ज नहीं है";
+  const countries = countryCodes.map((code) => ({ code, name: countryNames.of(code) ?? code }))
+    .sort((a, b) => a.name.localeCompare(b.name, lang));
   const [roll, setRoll] = useState<VoiceRoll | null>(null);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -51,6 +57,7 @@ export function VoiceForm() {
     const data = new FormData(event.currentTarget);
     const name = String(data.get("name") || "").trim();
     const email = String(data.get("email") || "").trim();
+    const country = String(data.get("country") || "");
     const phone = String(data.get("phone") || "").trim();
     const note = String(data.get("note") || "").trim();
     if (!name || !email) {
@@ -58,11 +65,12 @@ export function VoiceForm() {
       return;
     }
     try {
-      const result = await registerVoice({ name, email, phone, note });
+      const result = await registerVoice({ name, email, country, phone, note });
       setDone(true);
       setRoll((current) => ({
         count: Math.max(current?.count ?? 0, result.count),
         recent: current?.recent ?? [],
+        countries: current?.countries ?? [],
       }));
       void refreshRoll();
     } catch (err) {
@@ -82,7 +90,7 @@ export function VoiceForm() {
             </p>
             <ul className="mt-1 break-words text-sm">
               {newVoices.map((voice) => (
-                <li key={`${voice.name}-${voice.createdAt}`}>{voice.name}</li>
+                <li key={`${voice.name}-${voice.createdAt}`}>{voice.name}{voice.country && <> · {countryLabel(voice.country)}</>}</li>
               ))}
             </ul>
           </div>
@@ -116,6 +124,15 @@ export function VoiceForm() {
           </label>
           <label className="block">
             <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-ink">
+              {lang === "en" ? "Country" : "देश"} *
+            </span>
+            <select name="country" autoComplete="country" required defaultValue="" className={`${field} mt-2`}>
+              <option value="" disabled>{lang === "en" ? "Select your country" : "अपना देश चुनें"}</option>
+              {countries.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-gold-ink">
               {lang === "en" ? "Phone (optional)" : "फ़ोन (वैकल्पिक)"}
             </span>
             <input name="phone" type="tel" maxLength={24} className={`${field} mt-2`} />
@@ -126,6 +143,9 @@ export function VoiceForm() {
             </span>
             <textarea name="note" rows={4} maxLength={1000} className={`${field} mt-2`} />
           </label>
+          <p className="text-sm text-ink-muted">
+            {lang === "en" ? "Your name and country may appear publicly." : "आपका नाम और देश सार्वजनिक रूप से दिख सकते हैं।"}
+          </p>
           {error ? <p className="text-sm text-danger">{error}</p> : null}
           <button
             type="submit"
@@ -147,13 +167,26 @@ export function VoiceForm() {
         <ul className="mt-6 divide-y divide-rule border-t border-rule">
           {roll?.recent.map((item) => (
             <li key={`${item.name}-${item.createdAt}`} className="py-3">
-              <p className="font-medium">{item.name}</p>
+              <p className="font-medium">{item.name}{item.country && <> · {countryLabel(item.country)}</>}</p>
               <p className="text-[11px] uppercase tracking-[0.14em] text-ink-muted">
                 {new Date(item.createdAt).toLocaleDateString()}
               </p>
             </li>
           ))}
         </ul>
+        {!!roll?.countries?.length && (
+          <div className="mt-6 border-t border-rule pt-4">
+            <h3 className="text-sm font-semibold">{lang === "en" ? "Responses by country" : "देश के अनुसार प्रतिक्रियाएँ"}</h3>
+            <dl className="mt-2 divide-y divide-rule text-sm">
+              {roll.countries.map(({ country, count }) => (
+                <div key={country ?? "unknown"} className="flex justify-between gap-4 py-2">
+                  <dt>{countryLabel(country)}</dt>
+                  <dd className="tabular-nums">{count}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        )}
       </aside>
     </div>
   );
