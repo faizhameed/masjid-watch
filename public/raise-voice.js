@@ -113,7 +113,7 @@ async function updatePetition(panel, data) {
 
 function loadPetition() {
   const panel = document.querySelector("[data-raise-voice]");
-  if (!panel || panel.dataset.petitionLoaded) return;
+  if (!panel?.querySelector("[data-petition-form]") || panel.dataset.petitionLoaded) return;
   panel.dataset.petitionLoaded = "true";
   void updatePetition(panel);
 }

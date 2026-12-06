@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { LuActivity, LuChevronLeft, LuChevronRight } from "react-icons/lu";
+import { VoiceForm } from "@/components/VoiceForm";
 import { NewsGrid } from "@/components/NewsGrid";
 import { HeritagePreview } from "@/components/HeritagePreview";
 import { ConditionPanel } from "@/components/ConditionMeter";
@@ -278,7 +279,7 @@ export default function WorldwidePage() {
               </p>
               <nav aria-label="Masjid Watch actions" className="mt-6 flex flex-wrap gap-3">
                 <a href="#world-heatmap" className="rounded-sm bg-gold px-5 py-3 text-center font-semibold text-ink hover:bg-gold-soft" data-watch-copy>Explore the world map</a>
-                <a href="/voice" className="rounded-sm border border-rule-on-ink px-5 py-3 text-center font-semibold text-paper hover:underline" data-watch-copy>Raise your voice</a>
+                <a href="#raise-your-voice" className="rounded-sm border border-rule-on-ink px-5 py-3 text-center font-semibold text-paper hover:underline" data-watch-copy>Raise your voice</a>
                 <a href="/submit" className="rounded-sm border border-rule-on-ink px-5 py-3 text-center font-semibold text-paper hover:underline" data-watch-copy>Report a mosque case</a>
               </nav>
             </div>
@@ -455,44 +456,12 @@ export default function WorldwidePage() {
 
         <section id="raise-your-voice" aria-labelledby="raise-voice-heading" data-raise-voice className="mt-8 scroll-mt-4 rounded-sm bg-ink-soft p-5 text-paper sm:p-7">
           <h2 id="raise-voice-heading" className="font-display text-4xl leading-tight sm:text-5xl" data-watch-copy>Raise your voice against mosque destruction in India</h2>
-          <dl className="mt-4 grid grid-cols-2 gap-3">
-            <div className="rounded-sm border border-rule bg-paper-soft p-4">
-              <dt className="font-semibold text-ink-muted" data-watch-copy>Supporters</dt>
-              <dd data-petition-count aria-live="polite" className="mt-1 font-display text-3xl text-tile">—</dd>
-            </div>
-            <div className="rounded-sm border border-rule bg-paper-soft p-4">
-              <dt className="font-semibold text-ink-muted"><a href="#country-ind" className="underline underline-offset-4" data-watch-copy>Documented cases in India</a></dt>
-              <dd className="mt-1 font-display text-3xl text-tile">{indiaDestructionCount}</dd>
-            </div>
-          </dl>
           <p className="mt-4 max-w-3xl text-paper-edge">
-            Add your name to the statement of support calling on Indian authorities to protect mosques, investigate their destruction, and ensure due process for affected communities.
+            Add your voice in support of protecting mosques and ensuring due process for affected communities.
+            Your name may appear on the public roll. Your email and phone stay private.
           </p>
-          <div className="mt-3">
-            <form data-petition-form hidden className="max-w-3xl rounded-sm border border-rule bg-paper-soft p-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block font-semibold text-ink">
-                  Full name
-                  <input name="name" autoComplete="name" required maxLength={80} className="mt-1 block w-full rounded-sm border border-rule bg-paper p-3" />
-                </label>
-                <label className="block font-semibold text-ink">
-                  Email (optional)
-                  <input name="email" type="email" autoComplete="email" maxLength={254} className="mt-1 block w-full rounded-sm border border-rule bg-paper p-3" />
-                </label>
-                <label className="block font-semibold text-ink">
-                  Country (required)
-                  <input name="country" autoComplete="country-name" required maxLength={80} className="mt-1 block w-full rounded-sm border border-rule bg-paper p-3" />
-                </label>
-                <label className="block font-semibold text-ink">
-                  City (optional)
-                  <input name="city" autoComplete="address-level2" maxLength={80} className="mt-1 block w-full rounded-sm border border-rule bg-paper p-3" />
-                </label>
-              </div>
-              <p className="mt-3 text-sm text-ink-muted">Only the supporter count is displayed. Your name, email, country, and city stay private.</p>
-              <button type="submit" data-petition-sign className="mt-3 rounded-sm bg-tile px-4 py-2 font-semibold text-paper">Add my name</button>
-            </form>
-            <a data-petition-fallback href="/voice" className="font-semibold text-tile underline underline-offset-4">Register your voice</a>
-            <p data-petition-status role="status" className="mt-2 text-sm text-paper-edge" />
+          <div className="my-4 rounded-sm border border-rule bg-paper p-4 text-ink sm:p-6">
+            <VoiceForm />
           </div>
           <p className="mt-2 max-w-3xl text-paper-edge">
             Edit this statement and share it with your community or send it to a representative.
