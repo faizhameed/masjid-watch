@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { LuActivity, LuChevronLeft, LuChevronRight, LuLanguages } from "react-icons/lu";
+import { LuActivity, LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { NewsGrid } from "@/components/NewsGrid";
 import { HeritagePreview } from "@/components/HeritagePreview";
 import { ConditionPanel } from "@/components/ConditionMeter";
@@ -264,18 +264,6 @@ export default function WorldwidePage() {
 
   return (
     <>
-      <div className="mx-auto flex max-w-6xl justify-end px-4 py-2">
-        <label className="inline-flex items-center gap-2 text-sm font-semibold">
-          <span className="sr-only">Page language / भाषा / اللغة</span>
-          <LuLanguages className="h-4 w-4 text-gold-ink" aria-hidden="true" />
-          <select data-watch-language className="rounded-sm border border-rule bg-paper-soft px-3 py-1.5">
-            <option value="en" lang="en">English</option>
-            <option value="hi" lang="hi">हिन्दी</option>
-            <option value="ar" lang="ar">العربية</option>
-          </select>
-        </label>
-      </div>
-      <Script src="/watch-language.js" strategy="afterInteractive" />
       <CaseTicker />
       <header data-worldwide-hero className="bg-ink text-paper">
         <div className="relative mx-auto max-w-6xl px-4 py-10 sm:py-14">

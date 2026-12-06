@@ -1,8 +1,4 @@
 (() => {
-  const pick = document.querySelector("[data-watch-language]");
-  const main = document.querySelector("#main-content");
-  if (!pick || !main) return;
-
   const translations = {
     hi: {
       "Browse the archive": "अभिलेख देखें",
@@ -58,36 +54,45 @@
     }
   };
 
-  const labels = [...document.querySelectorAll("[data-watch-copy]")].map((node) => ({
-    node,
-    english: node.textContent.trim(),
-  }));
+  function initialize() {
+    const pick = document.querySelector("[data-watch-language]");
+    const main = document.querySelector("#main-content");
+    if (!pick || !main) return;
 
-  function apply(language) {
-    const locale = Object.hasOwn(translations, language) ? language : "en";
-    pick.value = locale;
-    const navigation = pick.closest("[data-watch-navigation]");
-    for (const region of [main, navigation].filter(Boolean)) {
-      region.lang = locale;
-      region.dir = locale === "ar" ? "rtl" : "ltr";
+    const labels = [...document.querySelectorAll("[data-watch-copy]")].map((node) => ({
+      node,
+      english: node.dataset.watchEnglish ?? (node.dataset.watchEnglish = node.textContent.trim()),
+    }));
+
+    function apply(language) {
+      const locale = Object.hasOwn(translations, language) ? language : "en";
+      pick.value = locale;
+      const navigation = pick.closest("[data-watch-navigation]");
+      for (const region of [main, navigation].filter(Boolean)) {
+        region.lang = locale;
+        region.dir = locale === "ar" ? "rtl" : "ltr";
+      }
+      for (const { node, english } of labels) {
+        node.textContent = translations[locale]?.[english] ?? english;
+      }
     }
-    for (const { node, english } of labels) {
-      node.textContent = translations[locale]?.[english] ?? english;
-    }
-  }
 
-  try {
-    apply(localStorage.getItem("masjid-watch-language"));
-  } catch {
-    apply("en");
-  }
-
-  pick.addEventListener("change", () => {
-    apply(pick.value);
     try {
-      localStorage.setItem("masjid-watch-language", pick.value);
+      apply(localStorage.getItem("masjid-watch-language"));
     } catch {
-      // The selector also works when browser storage is unavailable.
+      apply("en");
     }
-  });
+
+    pick.onchange = () => {
+      apply(pick.value);
+      try {
+        localStorage.setItem("masjid-watch-language", pick.value);
+      } catch {
+        // The selector also works when browser storage is unavailable.
+      }
+    };
+  }
+
+  initialize();
+  window.addEventListener("masjid-watch:language-ready", initialize);
 })();

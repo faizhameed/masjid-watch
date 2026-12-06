@@ -14,6 +14,8 @@ export function MobileNav() {
   const [open, setOpen] = useState(false);
   const labels = nav[lang];
 
+  if (pathname === "/" || pathname === "/worldwide") return null;
+
   const tabs = [
     { href: "/", label: labels.home, icon: HiOutlineHome },
     { href: "/registry", label: labels.registry, icon: LuLandmark },
