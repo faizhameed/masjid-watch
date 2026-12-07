@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import Script from "next/script";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import { nav } from "@/data/copy";
 import { useLang } from "@/context/LanguageContext";
@@ -36,29 +36,18 @@ export function SiteHeader() {
   const isWorldwide = pathname === "/" || pathname === "/worldwide";
 
   const menu = useRef<HTMLDetailsElement>(null);
-  const [hash, setHash] = useState("");
   const desktopLinks = isWorldwide ? worldwideLinks : links.map(({ href, key }) => ({ href, label: labels[key] }));
-  const mobileLinks = [
-    { href: "/", label: labels.home, active: isWorldwide && !["#world-heatmap", "#country-ind"].includes(hash) },
-    { href: isWorldwide ? "#world-heatmap" : "/#world-heatmap", label: lang === "hi" ? "विश्व मानचित्र" : "World map", active: isWorldwide && hash === "#world-heatmap" },
-    { href: isWorldwide ? "#country-ind" : "/india", label: lang === "hi" ? "भारत के मामले" : "India cases", active: pathname === "/india" || (isWorldwide && hash === "#country-ind") },
-    { href: "/heritage", label: labels.heritage, active: pathname.startsWith("/heritage") },
-  ];
   const menuLinks = [
-    ...mobileLinks,
+    { href: "/", label: labels.home },
+    { href: isWorldwide ? "#world-heatmap" : "/#world-heatmap", label: lang === "hi" ? "विश्व मानचित्र" : "World map" },
+    { href: isWorldwide ? "#country-ind" : "/india", label: lang === "hi" ? "भारत के मामले" : "India cases" },
+    { href: "/heritage", label: labels.heritage },
     { href: "/registry", label: labels.registry },
     { href: "/submit", label: lang === "hi" ? "मामला दर्ज करें" : "Report a case" },
     { href: isWorldwide ? "#raise-your-voice" : "/voice", label: lang === "hi" ? "आवाज़ उठाएँ" : "Raise your voice" },
     { href: "/about", label: labels.about },
     { href: "/legal", label: labels.legal },
   ];
-
-  useEffect(() => {
-    const syncHash = () => setHash(window.location.hash);
-    syncHash();
-    window.addEventListener("hashchange", syncHash);
-    return () => window.removeEventListener("hashchange", syncHash);
-  }, [pathname]);
 
   useEffect(() => {
     if (!isWorldwide) {
@@ -153,7 +142,7 @@ export function SiteHeader() {
             </summary>
             <nav aria-label="Mobile menu" className="absolute right-0 z-50 mt-2 grid max-h-[65dvh] w-48 overflow-auto rounded-sm border border-rule bg-paper p-1 shadow-lg">
               {menuLinks.map(({ href, label }) => (
-                <Link key={href} href={href} onClick={() => { if (menu.current) menu.current.open = false; if (href.startsWith("#")) setHash(href); }}
+                <Link key={href} href={href} onClick={() => { if (menu.current) menu.current.open = false; }}
                   className="rounded-sm px-3 py-2.5 text-sm font-medium text-ink hover:bg-paper-soft">
                   <span data-watch-copy={isWorldwide || undefined}>{label}</span>
                 </Link>
@@ -161,15 +150,6 @@ export function SiteHeader() {
             </nav>
           </details>
         </div>
-        <nav aria-label="Main pages" className="flex w-full min-w-0 items-center gap-1 overflow-x-auto border-t border-rule pt-2 lg:hidden">
-          {mobileLinks.map(({ href, label, active }) => (
-            <Link key={href} href={href} onClick={() => { if (href.startsWith("#")) setHash(href); }}
-              aria-current={active ? (href.startsWith("#") ? "location" : "page") : undefined}
-              className={`flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-sm px-2.5 text-xs font-semibold ${active ? "bg-ink text-paper" : "text-ink-muted hover:text-ink"}`}>
-              <span data-watch-copy={isWorldwide || undefined}>{label}</span>
-            </Link>
-          ))}
-        </nav>
       </div>
     </header>
   );
