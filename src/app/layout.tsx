@@ -29,7 +29,23 @@ const deva = Noto_Serif_Devanagari({
   subsets: ["devanagari"],
 });
 
+const shareImage = {
+  url: "/images/masjid-archive/babri-masjid-color.jpg",
+  width: 1200,
+  height: 800,
+  alt: "Babri Masjid in Ayodhya before demolition",
+};
+
 export const metadata: Metadata = {
+  openGraph: {
+    type: "website",
+    siteName: "Masjid Watch",
+    images: [shareImage],
+  },
+  twitter: {
+    card: "summary_large_image",
+    images: [shareImage],
+  },
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://masjidwatch.com"),
   title: {
     default: "Masjid Watch",

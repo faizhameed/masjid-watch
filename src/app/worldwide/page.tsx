@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { ArchiveShare } from "@/components/ArchiveShare";
 import { LuActivity, LuChevronLeft, LuChevronRight } from "react-icons/lu";
 import { VoiceForm } from "@/components/VoiceForm";
 import { NewsGrid } from "@/components/NewsGrid";
@@ -294,6 +295,7 @@ export default function WorldwidePage() {
                 <a href="#raise-your-voice" className="rounded-sm border border-rule-on-ink px-5 py-3 text-center font-semibold text-paper hover:underline" data-watch-copy>Raise your voice</a>
                 <a href="/submit" className="rounded-sm border border-rule-on-ink px-5 py-3 text-center font-semibold text-paper hover:underline" data-watch-copy>Report a mosque case</a>
               </nav>
+              <ArchiveShare />
             </div>
             <HeroSlideshow />
           </div>

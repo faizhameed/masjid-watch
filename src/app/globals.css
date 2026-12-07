@@ -247,3 +247,8 @@ a:focus-visible {
     display: none;
   }
 }
+
+/* Hide the injected Vercel feedback overlay on the public archive. */
+vercel-live-feedback {
+  display: none !important;
+}
