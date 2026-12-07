@@ -30,7 +30,9 @@ const deva = Noto_Serif_Devanagari({
 });
 
 const shareImage = {
-  url: "/images/masjid-archive/babri-masjid-color.jpg",
+  url: "https://www.masjidwatch.com/images/masjid-archive/babri-masjid-color.jpg",
+  secureUrl: "https://www.masjidwatch.com/images/masjid-archive/babri-masjid-color.jpg",
+  type: "image/jpeg",
   width: 1200,
   height: 800,
   alt: "Babri Masjid in Ayodhya before demolition",
@@ -40,10 +42,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Masjid Watch",
+    title: "Masjid Watch Worldwide",
+    description: "Explore the worldwide archive of documented mosque destruction, damage, and heritage.",
     images: [shareImage],
   },
   twitter: {
     card: "summary_large_image",
+    title: "Masjid Watch Worldwide",
+    description: "Explore the worldwide archive of documented mosque destruction, damage, and heritage.",
     images: [shareImage],
   },
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://masjidwatch.com"),
