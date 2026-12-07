@@ -41,6 +41,8 @@ const monthFormatter = new Intl.DateTimeFormat("en", {
   timeZone: "UTC",
 });
 
+const countryCasePreviewSize = 3;
+
 const incidentsByDate = [...worldwideIncidents].sort((a, b) => b.date.localeCompare(a.date));
 const incidentsByCountry = Map.groupBy(incidentsByDate, (incident) => incident.countryCode);
 const countries = [...incidentsByCountry.entries()].sort(([, a], [, b]) =>
@@ -260,6 +262,16 @@ function HeroSlideshow() {
   );
 }
 
+function IncidentGrid({ incidents }: { incidents: WorldwideIncident[] }) {
+  return (
+    <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {incidents.map((incident) => (
+        <li key={incident.id}><IncidentCard incident={incident} /></li>
+      ))}
+    </ul>
+  );
+}
+
 export default function WorldwidePage() {
   const indiaDestructionCount = incidentsByCountry.get("IND")?.length ?? 0;
 
@@ -444,11 +456,18 @@ export default function WorldwidePage() {
                     </a>
                   </aside>
                 )}
-                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {incidents.map((incident) => (
-                    <li key={incident.id}><IncidentCard incident={incident} /></li>
-                  ))}
-                </ul>
+                <IncidentGrid incidents={incidents.slice(0, countryCasePreviewSize)} />
+                {incidents.length > countryCasePreviewSize && (
+                  <details className="group mt-4">
+                    <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center rounded-sm border border-rule-strong bg-paper px-4 text-sm font-semibold text-tile hover:underline [&::-webkit-details-marker]:hidden">
+                      <span className="group-open:hidden">View remaining cases ({incidents.length - countryCasePreviewSize})</span>
+                      <span className="hidden group-open:inline">Show fewer cases</span>
+                    </summary>
+                    <div className="mt-4">
+                      <IncidentGrid incidents={incidents.slice(countryCasePreviewSize)} />
+                    </div>
+                  </details>
+                )}
               </section>
             ))}
           </div>
