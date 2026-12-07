@@ -1,12 +1,10 @@
 import type { Metadata } from "next";
 import { Cinzel, Noto_Serif_Devanagari, Outfit, Source_Serif_4 } from "next/font/google";
-import { AnnouncementBar } from "@/components/AnnouncementBar";
 import { Disclaimer } from "@/components/Disclaimer";
 import { MobileNav } from "@/components/MobileNav";
 import { Providers } from "@/components/Providers";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { TopTicker } from "@/components/NewsTicker";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -52,8 +50,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <a className="skip-link" href="#main-content">
             Skip to content
           </a>
-          <AnnouncementBar />
-          <TopTicker />
           <SiteHeader />
           <Disclaimer />
           <main id="main-content">{children}</main>
