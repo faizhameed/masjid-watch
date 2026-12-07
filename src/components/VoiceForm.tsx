@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import countryCodes from "@/data/country-codes.json";
 import { useLang } from "@/context/LanguageContext";
@@ -187,6 +188,9 @@ export function VoiceForm() {
             </dl>
           </div>
         )}
+        <Link href="/voice/supporters" className="mt-5 inline-flex min-h-11 items-center rounded-sm border border-rule-strong bg-paper px-4 text-sm font-semibold text-tile hover:underline">
+          {lang === "en" ? "View all supporters" : "सभी समर्थक देखें"}
+        </Link>
       </aside>
     </div>
   );

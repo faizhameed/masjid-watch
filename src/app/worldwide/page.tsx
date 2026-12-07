@@ -132,8 +132,8 @@ function CaseTicker() {
 
   return (
     <section data-case-ticker aria-label="Recent documented cases" className="border-y border-rule bg-paper-soft">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center px-4 sm:flex-nowrap">
-        <div className="flex shrink-0 items-center gap-3 py-2 pr-4">
+      <div className="mx-auto flex max-w-6xl items-center lg:px-4">
+        <div className="hidden shrink-0 items-center gap-3 py-2 pr-4 lg:flex">
           <span className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-widest text-gold-ink uppercase">
             <LuActivity className="h-4 w-4" aria-hidden="true" />
             <span data-watch-copy>Pulse</span>
@@ -143,9 +143,9 @@ function CaseTicker() {
             <span className="block font-serif text-xl leading-none">{worldwideIncidents.length}</span>
           </span>
         </div>
-        <input id="pause-case-ticker" className="case-ticker-pause mr-1.5 accent-tile" type="checkbox" />
-        <label htmlFor="pause-case-ticker" className="mr-3 cursor-pointer text-xs text-ink" data-watch-copy>Pause</label>
-        <div className="case-ticker-window min-w-0 basis-full overflow-hidden border-t border-rule sm:basis-auto sm:flex-1 sm:border-t-0 sm:border-l">
+        <input id="pause-case-ticker" className="case-ticker-pause sr-only mr-1.5 accent-tile focus-visible:not-sr-only lg:not-sr-only" type="checkbox" />
+        <label htmlFor="pause-case-ticker" className="sr-only mr-3 cursor-pointer text-xs text-ink lg:not-sr-only" data-watch-copy>Pause</label>
+        <div className="case-ticker-window min-w-0 flex-1 overflow-hidden border-rule lg:border-l">
           <div dir="ltr" className="case-ticker-track flex w-max">
             {[false, true].map((repeat) => (
               <ul key={String(repeat)} aria-hidden={repeat || undefined} className={`flex shrink-0 ${repeat ? "case-ticker-repeat" : ""}`}>
